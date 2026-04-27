@@ -282,6 +282,14 @@
             }
         }
 
+        function setTaskSubmitButton(icon, label) {
+            addTaskBtn.innerHTML = `
+                <i data-lucide="${icon}" class="h-4 w-4"></i>
+                <span>${label}</span>
+            `;
+            refreshIcons();
+        }
+
         function getToken() {
             return localStorage.getItem(TOKEN_KEY);
         }
@@ -310,9 +318,7 @@
             taskCompletedInput.value = "false";
             taskFormTitle.textContent = "Task nou";
             cancelEditBtn.classList.add("hidden");
-            addTaskBtn.querySelector("span").textContent = "Adauga task";
-            addTaskBtn.querySelector("i").setAttribute("data-lucide", "plus-circle");
-            refreshIcons();
+            setTaskSubmitButton("plus-circle", "Adauga task");
         }
 
         function startEditTask(taskId) {
@@ -329,11 +335,9 @@
             document.getElementById("taskDescription").value = task.description || "";
             taskFormTitle.textContent = "Editeaza task";
             cancelEditBtn.classList.remove("hidden");
-            addTaskBtn.querySelector("span").textContent = "Salveaza modificarile";
-            addTaskBtn.querySelector("i").setAttribute("data-lucide", "save");
+            setTaskSubmitButton("save", "Salveaza modificarile");
             document.getElementById("taskTitle").focus();
             window.scrollTo({ top: 0, behavior: "smooth" });
-            refreshIcons();
         }
 
         function showMessage(text, type = "info") {
