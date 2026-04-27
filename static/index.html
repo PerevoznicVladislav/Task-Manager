@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+                    },
+                    boxShadow: {
+                        soft: "0 16px 40px rgba(15, 23, 42, 0.08)"
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+    <main class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
+        <section id="loginPage" class="flex flex-1 items-center justify-center">
+            <div class="grid w-full max-w-5xl overflow-hidden rounded-lg bg-white shadow-soft ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 lg:grid-cols-[1.05fr_0.95fr]">
+                <div class="hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
+                    <div>
+                        <div class="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-400 text-xl font-black text-slate-950">
+                            T
+                        </div>
+                        <h1 class="mt-8 text-4xl font-bold tracking-tight">Task Manager</h1>
+                        <p class="mt-4 max-w-sm text-base leading-7 text-slate-300">
+                            Un dashboard simplu pentru taskuri, prioritati si progres zilnic.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 text-sm">
+                        <div class="rounded-lg bg-white/10 p-4">
+                            <p class="text-2xl font-bold" id="loginStatsTotal">0</p>
+                            <p class="mt-1 text-slate-300">total</p>
+                        </div>
+                        <div class="rounded-lg bg-white/10 p-4">
+                            <p class="text-2xl font-bold" id="loginStatsDone">0</p>
+                            <p class="mt-1 text-slate-300">done</p>
+                        </div>
+                        <div class="rounded-lg bg-white/10 p-4">
+                            <p class="text-2xl font-bold" id="loginStatsOpen">0</p>
+                            <p class="mt-1 text-slate-300">open</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-10">
+                    <div class="mb-8 lg:hidden">
+                        <div>
+                            <div class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-slate-950 text-lg font-black text-white dark:bg-white dark:text-slate-950">
+                                T
+                            </div>
+                            <h1 class="mt-5 text-3xl font-bold tracking-tight">Task Manager</h1>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-wider text-emerald-600">Admin login</p>
+                        <h2 class="mt-2 text-2xl font-bold tracking-tight">Bine ai revenit</h2>
+                        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Conecteaza-te pentru a gestiona taskurile.</p>
+                    </div>
+
+                    <div id="loginMessageBox" class="mt-6 hidden rounded-lg border px-4 py-3 text-sm"></div>
+
+                    <form id="loginForm" class="mt-8 space-y-5">
+                        <div>
+                            <label for="email" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
+                            <input id="email" type="email" value="admin@example.com" required class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-950">
+                        </div>
+
+                        <div>
+                            <label for="password" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Parola</label>
+                            <input id="password" type="password" value="Admin12345" required class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-950">
+                        </div>
+
+                        <button id="loginSubmitBtn" type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-950/10 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
+                            <i data-lucide="log-in" class="h-4 w-4"></i>
+                            <span>Login</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboardPage" class="hidden flex-1">
+            <header class="mb-5 rounded-lg bg-white p-5 shadow-soft ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 sm:p-6">
+                <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-wider text-emerald-600">Dashboard</p>
+                        <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Task Manager</h1>
+                        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Autentificat ca <span id="adminEmail" class="font-semibold text-slate-700 dark:text-slate-200"></span></p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button id="logoutBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">
+                            <i data-lucide="log-out" class="h-4 w-4"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div id="messageBox" class="mb-5 hidden rounded-lg border px-4 py-3 text-sm"></div>
+
+            <div class="grid gap-5 lg:grid-cols-[360px_1fr]">
+                <aside class="space-y-5">
+                    <section class="rounded-lg bg-white p-5 shadow-soft ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                        <div class="mb-5 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-semibold uppercase tracking-wider text-emerald-600">Add</p>
+                                <h2 id="taskFormTitle" class="mt-1 text-xl font-bold">Task nou</h2>
+                            </div>
+                            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                <i data-lucide="plus" class="h-5 w-5"></i>
+                            </div>
+                        </div>
+
+                        <form id="taskForm" class="space-y-4">
+                            <input id="taskId" type="hidden">
+                            <input id="taskCompleted" type="hidden" value="false">
+                            <div>
+                                <label for="taskTitle" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Titlu</label>
+                                <input id="taskTitle" type="text" maxlength="150" required placeholder="Ex: Finalizeaza raportul" class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-950">
+                                <p id="titleError" class="mt-2 hidden text-xs font-medium text-red-600">Titlul este obligatoriu.</p>
+                            </div>
+
+                            <div>
+                                <label for="taskDescription" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Descriere</label>
+                                <textarea id="taskDescription" rows="4" maxlength="1000" placeholder="Detalii optionale" class="w-full resize-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-950"></textarea>
+                            </div>
+
+                            <button id="addTaskBtn" type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70">
+                                <i data-lucide="plus-circle" class="h-4 w-4"></i>
+                                <span>Adauga task</span>
+                            </button>
+                            <button id="cancelEditBtn" type="button" class="hidden w-full rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:bg-slate-800">
+                                Anuleaza editarea
+                            </button>
+                        </form>
+                    </section>
+
+                    <section class="grid grid-cols-3 gap-3">
+                        <div class="rounded-lg bg-white p-4 shadow-soft ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                            <p id="totalTasks" class="text-2xl font-bold">0</p>
+                            <p class="mt-1 text-xs font-medium uppercase text-slate-500 dark:text-slate-400">Total</p>
+                        </div>
+                        <div class="rounded-lg bg-white p-4 shadow-soft ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                            <p id="completedTasks" class="text-2xl font-bold text-emerald-600">0</p>
+                            <p class="mt-1 text-xs font-medium uppercase text-slate-500 dark:text-slate-400">Done</p>
+                        </div>
+                        <div class="rounded-lg bg-white p-4 shadow-soft ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                            <p id="pendingTasks" class="text-2xl font-bold text-amber-600">0</p>
+                            <p class="mt-1 text-xs font-medium uppercase text-slate-500 dark:text-slate-400">Open</p>
+                        </div>
+                    </section>
+
+                    <section class="rounded-lg bg-white p-5 shadow-soft ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                        <div class="mb-3 flex items-center justify-between">
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progress</h2>
+                            <span id="progressText" class="text-sm font-bold text-emerald-600">0%</span>
+                        </div>
+                        <div class="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                            <div id="progressBar" class="h-full w-0 rounded-full bg-emerald-500 transition-all duration-300"></div>
+                        </div>
+                    </section>
+                </aside>
+
+                <section class="rounded-lg bg-white p-5 shadow-soft ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800 sm:p-6">
+                    <div class="mb-5 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+                        <div>
+                            <p class="text-sm font-semibold uppercase tracking-wider text-emerald-600">Tasks</p>
+                            <h2 class="mt-1 text-xl font-bold">Lista taskuri</h2>
+                        </div>
+
+                        <div class="grid gap-3 sm:grid-cols-[1fr_180px] xl:w-[540px]">
+                            <div class="relative">
+                                <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                                <input id="searchInput" type="search" placeholder="Cauta dupa titlu sau descriere" class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-950">
+                            </div>
+                            <select id="sortSelect" class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-950">
+                                <option value="newest">Newest</option>
+                                <option value="oldest">Oldest</option>
+                                <option value="completed-first">Completed first</option>
+                                <option value="pending-first">Pending first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-5 flex flex-wrap gap-2 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+                        <button type="button" data-filter="all" class="filterBtn rounded-md px-3 py-2 text-sm font-semibold text-white bg-slate-950 dark:bg-white dark:text-slate-950">All</button>
+                        <button type="button" data-filter="pending" class="filterBtn rounded-md px-3 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">Pending</button>
+                        <button type="button" data-filter="completed" class="filterBtn rounded-md px-3 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">Completed</button>
+                    </div>
+
+                    <div id="taskList" class="grid gap-3"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 px-4">
+        <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-2xl dark:bg-slate-900">
+            <div class="flex items-start gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300">
+                    <i data-lucide="trash-2" class="h-5 w-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold">Stergi taskul?</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Aceasta actiune va elimina taskul definitiv din baza de date.</p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button id="cancelDeleteBtn" type="button" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Cancel</button>
+                <button id="confirmDeleteBtn" type="button" class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70">
+                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "";
+        const TOKEN_KEY = "task_manager_token";
+        const EMAIL_KEY = "task_manager_email";
+
+        let tasks = [];
+        let activeFilter = "all";
+        let pendingDeleteId = null;
+        let editingTaskId = null;
+
+        const loginPage = document.getElementById("loginPage");
+        const dashboardPage = document.getElementById("dashboardPage");
+        const loginMessageBox = document.getElementById("loginMessageBox");
+        const messageBox = document.getElementById("messageBox");
+        const taskList = document.getElementById("taskList");
+        const taskForm = document.getElementById("taskForm");
+        const adminEmail = document.getElementById("adminEmail");
+        const searchInput = document.getElementById("searchInput");
+        const sortSelect = document.getElementById("sortSelect");
+        const deleteModal = document.getElementById("deleteModal");
+        const taskFormTitle = document.getElementById("taskFormTitle");
+        const taskIdInput = document.getElementById("taskId");
+        const taskCompletedInput = document.getElementById("taskCompleted");
+        const addTaskBtn = document.getElementById("addTaskBtn");
+        const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+        function refreshIcons() {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function setButtonLoading(button, isLoading, label) {
+            if (!button) {
+                return;
+            }
+
+            button.disabled = isLoading;
+            const labelNode = button.querySelector("span");
+            if (labelNode && label) {
+                labelNode.textContent = isLoading ? "Se incarca..." : label;
+            }
+        }
+
+        function getToken() {
+            return localStorage.getItem(TOKEN_KEY);
+        }
+
+        function saveAuth(token, email) {
+            localStorage.setItem(TOKEN_KEY, token);
+            localStorage.setItem(EMAIL_KEY, email);
+        }
+
+        function clearAuth() {
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(EMAIL_KEY);
+        }
+
+        function setView(isLoggedIn) {
+            loginPage.classList.toggle("hidden", isLoggedIn);
+            dashboardPage.classList.toggle("hidden", !isLoggedIn);
+            adminEmail.textContent = localStorage.getItem(EMAIL_KEY) || "";
+            refreshIcons();
+        }
+
+        function resetTaskForm() {
+            editingTaskId = null;
+            taskForm.reset();
+            taskIdInput.value = "";
+            taskCompletedInput.value = "false";
+            taskFormTitle.textContent = "Task nou";
+            cancelEditBtn.classList.add("hidden");
+            addTaskBtn.querySelector("span").textContent = "Adauga task";
+            addTaskBtn.querySelector("i").setAttribute("data-lucide", "plus-circle");
+            refreshIcons();
+        }
+
+        function startEditTask(taskId) {
+            const task = tasks.find(item => item.id === taskId);
+            if (!task) {
+                showMessage("Taskul nu a fost gasit.", "error");
+                return;
+            }
+
+            editingTaskId = task.id;
+            taskIdInput.value = task.id;
+            taskCompletedInput.value = String(task.completed);
+            document.getElementById("taskTitle").value = task.title;
+            document.getElementById("taskDescription").value = task.description || "";
+            taskFormTitle.textContent = "Editeaza task";
+            cancelEditBtn.classList.remove("hidden");
+            addTaskBtn.querySelector("span").textContent = "Salveaza modificarile";
+            addTaskBtn.querySelector("i").setAttribute("data-lucide", "save");
+            document.getElementById("taskTitle").focus();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            refreshIcons();
+        }
+
+        function showMessage(text, type = "info") {
+            const styles = {
+                success: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
+                error: "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200",
+                warning: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200",
+                info: "border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+            };
+
+            const box = loginPage.classList.contains("hidden") ? messageBox : loginMessageBox;
+            box.className = `${box === messageBox ? "mb-5" : "mt-6"} rounded-lg border px-4 py-3 text-sm ${styles[type] || styles.info}`;
+            box.textContent = text;
+        }
+
+        function hideMessage() {
+            messageBox.className = "mb-5 hidden rounded-lg border px-4 py-3 text-sm";
+            messageBox.textContent = "";
+            loginMessageBox.className = "mt-6 hidden rounded-lg border px-4 py-3 text-sm";
+            loginMessageBox.textContent = "";
+        }
+
+        async function apiFetch(path, options = {}) {
+            const headers = new Headers(options.headers || {});
+            const token = getToken();
+
+            if (token) {
+                headers.set("Authorization", `Bearer ${token}`);
+            }
+
+            const response = await fetch(`${API}${path}`, {
+                ...options,
+                headers
+            });
+
+            if (response.status === 401) {
+                clearAuth();
+                setView(false);
+                showMessage("Sesiunea a expirat. Autentifica-te din nou.", "warning");
+                throw new Error("Unauthorized");
+            }
+
+            return response;
+        }
+
+        function updateStats() {
+            const completed = tasks.filter(task => task.completed).length;
+            const pending = tasks.length - completed;
+            const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+
+            document.getElementById("totalTasks").textContent = tasks.length;
+            document.getElementById("completedTasks").textContent = completed;
+            document.getElementById("pendingTasks").textContent = pending;
+            document.getElementById("loginStatsTotal").textContent = tasks.length;
+            document.getElementById("loginStatsDone").textContent = completed;
+            document.getElementById("loginStatsOpen").textContent = pending;
+            document.getElementById("progressText").textContent = `${progress}%`;
+            document.getElementById("progressBar").style.width = `${progress}%`;
+        }
+
+        function getVisibleTasks() {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleTasks = [...tasks];
+
+            if (activeFilter === "completed") {
+                visibleTasks = visibleTasks.filter(task => task.completed);
+            }
+
+            if (activeFilter === "pending") {
+                visibleTasks = visibleTasks.filter(task => !task.completed);
+            }
+
+            if (query) {
+                visibleTasks = visibleTasks.filter(task => {
+                    const title = task.title.toLowerCase();
+                    const description = (task.description || "").toLowerCase();
+                    return title.includes(query) || description.includes(query);
+                });
+            }
+
+            const sortValue = sortSelect.value;
+            visibleTasks.sort((a, b) => {
+                if (sortValue === "oldest") {
+                    return new Date(a.created_at) - new Date(b.created_at);
+                }
+                if (sortValue === "completed-first") {
+                    return Number(b.completed) - Number(a.completed);
+                }
+                if (sortValue === "pending-first") {
+                    return Number(a.completed) - Number(b.completed);
+                }
+                return new Date(b.created_at) - new Date(a.created_at);
+            });
+
+            return visibleTasks;
+        }
+
+        function renderTasks() {
+            updateStats();
+            const visibleTasks = getVisibleTasks();
+
+            if (!visibleTasks.length) {
+                taskList.innerHTML = `
+                    <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-8 text-center dark:border-slate-700 dark:bg-slate-950">
+                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                            <i data-lucide="inbox" class="h-5 w-5"></i>
+                        </div>
+                        <p class="mt-4 text-sm font-semibold text-slate-700 dark:text-slate-200">Nu exista taskuri aici.</p>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Adauga un task nou sau ajusteaza filtrul.</p>
+                    </div>
+                `;
+                refreshIcons();
+                return;
+            }
+
+            taskList.innerHTML = visibleTasks.map(task => {
+                const title = escapeHtml(task.title);
+                const description = escapeHtml(task.description || "Fara descriere");
+                const createdAt = escapeHtml(new Date(task.created_at).toLocaleString("ro-RO"));
+                const badgeClass = task.completed
+                    ? "bg-emerald-100 text-emerald-700 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-900"
+                    : "bg-amber-100 text-amber-700 ring-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-900";
+                const articleClass = task.completed
+                    ? "bg-slate-50 dark:bg-slate-950/70"
+                    : "bg-white dark:bg-slate-900";
+
+                return `
+                    <article class="rounded-lg border border-slate-200 ${articleClass} p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="break-words text-base font-bold ${task.completed ? "text-slate-400 line-through" : "text-slate-900 dark:text-slate-100"}">${title}</h3>
+                                    <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold capitalize ring-1 ${badgeClass}">
+                                        ${task.completed ? "completed" : "pending"}
+                                    </span>
+                                </div>
+                                <p class="mt-2 break-words text-sm leading-6 text-slate-500 dark:text-slate-400">${description}</p>
+                                <p class="mt-3 text-xs font-medium text-slate-400">${createdAt}</p>
+                            </div>
+
+                            <div class="flex shrink-0 flex-wrap gap-2">
+                                <button type="button" data-action="edit" data-task-id="${task.id}" class="inline-flex items-center gap-2 rounded-lg border border-sky-200 px-3 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 dark:border-sky-900 dark:text-sky-300 dark:hover:bg-sky-950">
+                                    <i data-lucide="pencil" class="h-4 w-4"></i>
+                                    <span>Edit</span>
+                                </button>
+                                <button type="button" data-action="complete" data-task-id="${task.id}" data-completed="${task.completed}" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-70 dark:border-emerald-900 dark:text-emerald-300 dark:hover:bg-emerald-950">
+                                    <i data-lucide="${task.completed ? "rotate-ccw" : "check"}" class="h-4 w-4"></i>
+                                    <span>${task.completed ? "Reopen" : "Complete"}</span>
+                                </button>
+                                <button type="button" data-action="delete" data-task-id="${task.id}" class="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950">
+                                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                    <span>Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            refreshIcons();
+        }
+
+        function setActiveFilter(nextFilter) {
+            activeFilter = nextFilter;
+
+            document.querySelectorAll(".filterBtn").forEach(button => {
+                const isActive = button.dataset.filter === activeFilter;
+                button.className = isActive
+                    ? "filterBtn rounded-md px-3 py-2 text-sm font-semibold text-white bg-slate-950 dark:bg-white dark:text-slate-950"
+                    : "filterBtn rounded-md px-3 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300";
+            });
+
+            renderTasks();
+        }
+
+        async function loadTasks() {
+            hideMessage();
+            const response = await apiFetch("/tasks");
+            tasks = await response.json();
+            renderTasks();
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            hideMessage();
+
+            const button = document.getElementById("loginSubmitBtn");
+            setButtonLoading(button, true, "Login");
+
+            try {
+                const formBody = new URLSearchParams();
+                formBody.set("username", document.getElementById("email").value.trim());
+                formBody.set("password", document.getElementById("password").value);
+
+                const response = await fetch(`${API}/auth/login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: formBody.toString()
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showMessage(data.detail || "Autentificarea a esuat.", "error");
+                    return;
+                }
+
+                saveAuth(data.access_token, data.email);
+                setView(true);
+                resetTaskForm();
+                await loadTasks();
+                showMessage("Autentificare reusita.", "success");
+            } finally {
+                setButtonLoading(button, false, "Login");
+                refreshIcons();
+            }
+        }
+
+        async function handleTaskSubmit(event) {
+            event.preventDefault();
+            hideMessage();
+
+            const titleInput = document.getElementById("taskTitle");
+            const titleError = document.getElementById("titleError");
+            const title = titleInput.value.trim();
+            const description = document.getElementById("taskDescription").value.trim();
+
+            if (!title) {
+                titleError.classList.remove("hidden");
+                titleInput.focus();
+                return;
+            }
+
+            titleError.classList.add("hidden");
+            const isEditing = Boolean(editingTaskId);
+            const loadingLabel = isEditing ? "Salveaza modificarile" : "Adauga task";
+            setButtonLoading(addTaskBtn, true, loadingLabel);
+
+            try {
+                const response = await apiFetch(isEditing ? `/tasks/${editingTaskId}` : "/tasks", {
+                    method: isEditing ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(
+                        isEditing
+                            ? { title, description, completed: taskCompletedInput.value === "true" }
+                            : { title, description }
+                    )
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showMessage(data.detail || "Taskul nu a putut fi salvat.", "error");
+                    return;
+                }
+
+                tasks = isEditing
+                    ? tasks.map(task => task.id === editingTaskId ? data : task)
+                    : [data, ...tasks];
+                resetTaskForm();
+                renderTasks();
+                showMessage(isEditing ? "Task actualizat." : "Task adaugat.", "success");
+            } finally {
+                setButtonLoading(addTaskBtn, false, editingTaskId ? "Salveaza modificarile" : "Adauga task");
+                refreshIcons();
+            }
+        }
+
+        async function toggleCompleteTask(taskId, currentState, button) {
+            hideMessage();
+            setButtonLoading(button, true, currentState ? "Reopen" : "Complete");
+
+            try {
+                const response = await apiFetch(`/tasks/${taskId}/complete`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ completed: !currentState })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showMessage(data.detail || "Statusul nu a putut fi actualizat.", "error");
+                    return;
+                }
+
+                tasks = tasks.map(task => task.id === taskId ? data : task);
+                renderTasks();
+            } finally {
+                refreshIcons();
+            }
+        }
+
+        function openDeleteModal(taskId) {
+            pendingDeleteId = taskId;
+            deleteModal.classList.remove("hidden");
+            deleteModal.classList.add("flex");
+            refreshIcons();
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            deleteModal.classList.add("hidden");
+            deleteModal.classList.remove("flex");
+        }
+
+        async function confirmDeleteTask() {
+            if (!pendingDeleteId) {
+                return;
+            }
+
+            hideMessage();
+            const taskId = pendingDeleteId;
+            const button = document.getElementById("confirmDeleteBtn");
+            setButtonLoading(button, true, "Delete");
+
+            try {
+                const response = await apiFetch(`/tasks/${taskId}`, {
+                    method: "DELETE"
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showMessage(data.detail || "Taskul nu a putut fi sters.", "error");
+                    return;
+                }
+
+                tasks = tasks.filter(task => task.id !== taskId);
+                closeDeleteModal();
+                renderTasks();
+                showMessage(data.message || "Task sters.", "success");
+            } finally {
+                setButtonLoading(button, false, "Delete");
+                refreshIcons();
+            }
+        }
+
+        function logout() {
+            clearAuth();
+            tasks = [];
+            resetTaskForm();
+            renderTasks();
+            setView(false);
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", handleLogin);
+        taskForm.addEventListener("submit", handleTaskSubmit);
+        document.getElementById("logoutBtn").addEventListener("click", logout);
+        cancelEditBtn.addEventListener("click", resetTaskForm);
+        document.getElementById("cancelDeleteBtn").addEventListener("click", closeDeleteModal);
+        document.getElementById("confirmDeleteBtn").addEventListener("click", confirmDeleteTask);
+
+        searchInput.addEventListener("input", renderTasks);
+        sortSelect.addEventListener("change", renderTasks);
+
+        document.querySelectorAll(".filterBtn").forEach(button => {
+            button.addEventListener("click", () => setActiveFilter(button.dataset.filter));
+        });
+
+        taskList.addEventListener("click", event => {
+            const button = event.target.closest("button[data-action]");
+            if (!button) {
+                return;
+            }
+
+            const taskId = Number(button.dataset.taskId);
+            if (button.dataset.action === "edit") {
+                startEditTask(taskId);
+            }
+
+            if (button.dataset.action === "complete") {
+                toggleCompleteTask(taskId, button.dataset.completed === "true", button);
+            }
+
+            if (button.dataset.action === "delete") {
+                openDeleteModal(taskId);
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeDeleteModal();
+            }
+        });
+
+        if (getToken()) {
+            setView(true);
+            loadTasks().catch(() => setView(false));
+        } else {
+            setView(false);
+            renderTasks();
+        }
+    </script>
+</body>
+</html>
