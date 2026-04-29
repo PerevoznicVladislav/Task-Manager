@@ -1,15 +1,14 @@
-import os
 import sys
 from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent
-VENV_PYTHON = BASE_DIR / "venv" / "Scripts" / "python.exe"
+LOCAL_SITE_PACKAGES = BASE_DIR / "venv" / "Lib" / "site-packages"
 
-if VENV_PYTHON.exists() and Path(sys.executable).resolve() != VENV_PYTHON.resolve():
-    os.execv(str(VENV_PYTHON), [str(VENV_PYTHON), *sys.argv])
+if LOCAL_SITE_PACKAGES.exists():
+    sys.path.insert(0, str(LOCAL_SITE_PACKAGES))
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -43,6 +42,11 @@ def startup_event() -> None:
 @app.get("/healthz", status_code=status.HTTP_200_OK)
 def healthz() -> dict:
     return {"status": "ok"}
+
+
+@app.head("/healthz", status_code=status.HTTP_200_OK)
+def healthz_head() -> Response:
+    return Response(status_code=status.HTTP_200_OK)
 
 
 @app.get("/", include_in_schema=False)
