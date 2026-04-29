@@ -1,4 +1,4 @@
-# Task Manager
+# Task Manager 
 
 Aplicatie web pentru gestionarea task-urilor, construita cu FastAPI, SQLite si autentificare JWT. Proiectul include un API REST pentru operatii CRUD si o interfata statica servita din folderul `static`.
 
