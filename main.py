@@ -12,6 +12,7 @@ from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from config import STATIC_DIR
 from database import init_db
@@ -19,6 +20,7 @@ from routers import auth, tasks
 
 
 app = FastAPI(title="Task Manager API", version="1.0.0")
+Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 app.add_middleware(
     CORSMiddleware,
